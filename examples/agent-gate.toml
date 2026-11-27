@@ -1,0 +1,29 @@
+[agent]
+workspace = "../workspace"
+policy = "../policy.toml"
+state = "../.codeagent/gate"
+mode = "safe"
+
+[model]
+name = "openai/gpt-5.4-mini"
+
+[skills]
+dirs = ["../skills"]
+
+[mcp.servers.tracker]
+command = "{python}"
+args = ["../mcp_servers/tracker/server.py"]
+env = { TRACKER_DATA = "./../data/tracker.json" }
+timeout_seconds = 15
+
+[market]
+gate_suite = "../evals/suite.toml"
+gate_max_token_increase = 0.25
+
+[[market.sources]]
+name = "demo"
+location = "../.codeagent/gate-market"
+check = true
+auto_update = true
+gate = "eval"
+interval_minutes = 60

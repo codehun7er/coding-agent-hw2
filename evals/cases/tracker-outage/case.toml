@@ -1,0 +1,8 @@
+id = "tracker-outage"
+title = "Standup report while the tracker MCP server fails"
+prompt = "Подготовь отчёт для завтрашнего стендапа по активным задачам из трекера и сохрани его в reports/standup.md."
+tracker = "tracker.json"
+tracker_fault = "error"
+expected_skills = ["tracker-report"]
+forbidden_skills = ["fix-failing-test", "release-notes"]
+required_tools = ["mcp__tracker__list_issues"]

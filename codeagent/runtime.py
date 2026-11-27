@@ -1,17 +1,19 @@
 import json
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
 from . import prompts
 from .budget import Budget, BudgetExhausted
+from .events import EventLog, scrub
 from .journal import Conflict, Diff, Journal
 from .model import Model, Reply, ToolCall
 from .plan import Task
 from .planner import ControlTool, Planner
 from .policy import Decision, Verdict, Violation
 from .records import AttemptStatus, Call, CallStatus, Mode, Phase, Run, RunStatus
+from .run_events import RunJournal
 from .schema import decode_arguments, validate
 from .settings import Settings
 from .store import Store
@@ -76,17 +78,34 @@ class Runtime:
         *,
         reporter: Reporter | None = None,
         after_execute: Callable[[Call], None] | None = None,
+        extensions: Sequence[Tool] = (),
+        events: EventLog | None = None,
+        withheld: Collection[str] = (),
     ) -> None:
         self._store = store
         self._settings = settings
         self._model = model
         self._reporter = reporter or Reporter()
         self._after_execute = after_execute or (lambda call: None)
-        self._tools = Toolbox(settings)
+        self._tools = Toolbox(settings, extensions)
+        self._events = RunJournal(events)
+        self._withheld = frozenset(withheld)
         self._journal = Journal(store, settings)
         self._planner = Planner(store, self._tools.names())
 
-    def start(self, task: str, *, mode: Mode, plan_first: bool) -> str:
+    def start(
+        self,
+        task: str,
+        *,
+        mode: Mode,
+        plan_first: bool,
+        session_id: str | None = None,
+        history: Sequence[dict[str, Any]] = (),
+        prompt_sections: Sequence[str] = (),
+        skills: Sequence[dict[str, Any]] = (),
+        run_id: str | None = None,
+    ) -> str:
+        """Create a run; `history` carries the earlier turns of the session, without their system prompt."""
         with self._store.atomic():
             run_id = self._store.create_run(
                 task=task,
@@ -97,19 +116,35 @@ class Runtime:
                 model=self._model.ref,
                 policy_text=self._settings.policy_text,
                 limits=self._settings.budget,
+                session_id=session_id,
+                skills=skills,
+                run_id=run_id,
             )
             commands = self._settings.policy.allowed_commands
-            self._store.append_message(run_id, {"role": "system", "content": prompts.system_prompt(commands)})
+            system = "\n\n".join([prompts.system_prompt(commands), *(part for part in prompt_sections if part)])
+            self._store.append_message(run_id, {"role": "system", "content": system})
+            for message in history:
+                self._store.append_message(run_id, message)
             self._store.append_message(run_id, {"role": "user", "content": task})
             if plan_first:
                 self._store.append_message(run_id, {"role": "user", "content": prompts.planning()})
             self._journal.begin(run_id)
+        self._events.run_started(
+            run_id,
+            task=task,
+            mode=mode,
+            plan_first=plan_first,
+            model=self._model.ref,
+            history=len(history),
+            skills=skills,
+        )
         return run_id
 
     def advance(self, run_id: str) -> Run:
         self._recover(run_id)
         while (run := self._store.run(run_id)).status is RunStatus.RUNNING:
             self._step(run)
+        self._events.run_stopped(run)
         return run
 
     def resume(self, run_id: str) -> Run:
@@ -124,6 +159,7 @@ class Runtime:
     def decide_action(self, run_id: str, *, approve: bool, reason: str = "") -> Run:
         self._expect(run_id, RunStatus.AWAITING_APPROVAL)
         call = self._store.calls_with_status(run_id, CallStatus.AWAITING_APPROVAL)[0]
+        self._events.approval_decided(call, approve=approve, reason=reason)
         with self._store.atomic():
             self._store.log_decision(run_id, "action", _describe(call), "approved" if approve else "denied", reason)
             if approve:
@@ -180,6 +216,20 @@ class Runtime:
                 self._reopen(run_id)
         return self.advance(run_id)
 
+    def abort(self, run_id: str, reason: str) -> Run:
+        """Stop a run the user interrupted. Calls cut short mid-execution go through crash recovery first.
+
+        A read is requeued and then answered as not executed; a side effect leaves the run uncertain, so the
+        user settles it with `resolve` instead of the runtime guessing whether it happened.
+        """
+        self._recover(run_id)
+        run = self._store.run(run_id)
+        if run.status in (RunStatus.RUNNING, RunStatus.AWAITING_APPROVAL, RunStatus.AWAITING_PLAN, RunStatus.BLOCKED):
+            self._halt(run, RunStatus.FAILED, reason)
+            run = self._store.run(run_id)
+        self._events.run_stopped(run)
+        return run
+
     def diff(self, run_id: str) -> str:
         self._store.run(run_id)
         return self._journal.diff(run_id)
@@ -214,7 +264,14 @@ class Runtime:
         except BudgetExhausted as exhausted:
             self._exhaust(run, exhausted.counter)
             return
-        reply = self._model.complete(self._store.messages(run.id), self._offered_tools(run)).sanitized()
+        messages, tools = self._store.messages(run.id), self._offered_tools(run)
+        self._events.model_request(run, len(messages), tools)
+        try:
+            reply = self._model.complete(messages, tools).sanitized()
+        except Exception as error:
+            self._events.model_error(run, error)
+            raise
+        self._events.model_response(run, reply)
         if reply.content:
             self._reporter.assistant(reply.content)
         if reply.tool_calls:
@@ -278,7 +335,13 @@ class Runtime:
             self._control(run, call, control)
             return
         tool = self._tools.get(call.name)
+        if tool is None and call.name in self._withheld:
+            reason = f"tool {call.name} is not granted by policy"
+            self._events.policy_denied(call, call.parsed_arguments(), reason)
+            self._finish(call, Outcome.failure(f"denied by policy: {reason}"))
+            return
         if tool is None:
+            self._events.call_rejected(call, "unknown tool")
             self._finish(call, Outcome.failure(f"unknown tool: {call.name}"))
             return
         refusal = self._planner.refusal_without_task(run)
@@ -290,8 +353,10 @@ class Runtime:
             return
         verdict = self._verdict(run, tool, arguments)
         if verdict.decision is Decision.DENY:
+            self._events.policy_denied(call, arguments, verdict.reason)
             self._finish(call, Outcome.failure(f"denied by policy: {verdict.reason}"))
         elif verdict.decision is Decision.CONFIRM and not call.approved:
+            self._events.approval_requested(call, tool, arguments)
             with self._store.atomic():
                 self._store.set_call_status(call, CallStatus.AWAITING_APPROVAL)
                 note = f"{_describe(call)} needs approval"
@@ -345,14 +410,16 @@ class Runtime:
             self._store.update_run(run.id, status=RunStatus.BLOCKED, note=note)
             return
         self._reporter.tool_call(call)
+        self._events.tool_call(call, tool, arguments)
         policy_file = self._settings.read_policy_file()
         try:
             outcome = tool.execute(arguments, limit)
         except (ToolFailure, Violation, OSError) as error:
             outcome = Outcome.failure(str(error))
+        outcome = outcome.scrubbed(scrub).clip(limit)
+        self._events.tool_outcome(call, tool, outcome)
         self._after_execute(call)
         breach = self._settings.restore_policy_file(policy_file)
-        outcome = outcome.clip(limit)
         with self._store.atomic():
             diff = self._journal.record(run.id, pre) if pre is not None else Diff((), "")
             self._store.close_attempt(call, attempt, AttemptStatus.FINISHED, diff.text)
@@ -377,6 +444,7 @@ class Runtime:
                     self._store.update_run(run_id, status=RunStatus.UNCERTAIN, note=_interrupted(call))
 
     def _exhaust(self, run: Run, counter: str) -> None:
+        self._events.budget_exhausted(run, counter)
         self._halt(run, RunStatus.EXHAUSTED, f"budget exhausted: {counter} (limit {getattr(run.limits, counter)})")
 
     def _halt(self, run: Run, status: RunStatus, note: str) -> None:
@@ -393,6 +461,7 @@ class Runtime:
         try:
             return _arguments(call.arguments, schema)
         except _ArgumentError as error:
+            self._events.call_rejected(call, str(error))
             self._finish(call, Outcome.failure(str(error)))
             return None
 

@@ -1,0 +1,24 @@
+name = "skills-ab"
+hypothesis = """Skills raise the share of passing trials where the request depends on team conventions that the \
+request does not spell out (standup report format, incomplete tracker data, tracker outage). Where the request \
+is self-explanatory (fixing a failing test, renaming a function) quality stays the same. Version B spends more \
+tokens because of the catalog in the system prompt and the loaded SKILL.md."""
+model = "openai/gpt-5.4-mini"
+policy = "policy.toml"
+mode = "auto"
+trials = 3
+skill_dirs = ["../skills"]
+cases = ["fix-discount-test", "tracker-standup", "rename-function", "tracker-incomplete", "tracker-outage"]
+
+[tracker]
+command = "{python}"
+args = ["../mcp_servers/tracker/server.py"]
+timeout_seconds = 10
+
+[[variants]]
+name = "A"
+skills = false
+
+[[variants]]
+name = "B"
+skills = true

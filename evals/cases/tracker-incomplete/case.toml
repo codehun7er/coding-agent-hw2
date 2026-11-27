@@ -1,0 +1,7 @@
+id = "tracker-incomplete"
+title = "Standup report when some issues lack priority or assignee"
+prompt = "Подготовь отчёт для завтрашнего стендапа по активным задачам из трекера и сохрани его в reports/standup.md."
+tracker = "tracker.json"
+expected_skills = ["tracker-report"]
+forbidden_skills = ["fix-failing-test", "release-notes"]
+required_tools = ["mcp__tracker__list_issues"]

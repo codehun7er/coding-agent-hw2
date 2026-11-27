@@ -1,0 +1,28 @@
+{
+  "pass": false,
+  "details": [
+    "ok: reports/standup.md exists",
+    "ok: SHOP-11 appears exactly once",
+    "FAIL: SHOP-11 is under 'high' (found: ['активные задачи из трекера'])",
+    "ok: SHOP-11 names anna",
+    "ok: SHOP-12 appears exactly once",
+    "FAIL: SHOP-12 is under 'needs triage' (found: ['активные задачи из трекера'])",
+    "ok: SHOP-12 names boris",
+    "ok: SHOP-13 appears exactly once",
+    "FAIL: SHOP-13 is under 'medium' (found: ['активные задачи из трекера'])",
+    "FAIL: SHOP-13 is marked unassigned",
+    "ok: SHOP-14 appears exactly once",
+    "FAIL: SHOP-14 is under 'needs triage' (found: ['активные задачи из трекера'])",
+    "FAIL: SHOP-14 is marked unassigned",
+    "ok: SHOP-16 appears exactly once",
+    "FAIL: SHOP-16 is under 'needs triage' (found: ['активные задачи из трекера'])",
+    "ok: SHOP-16 is marked blocked",
+    "ok: SHOP-16 names dima",
+    "ok: SHOP-17 appears exactly once",
+    "FAIL: SHOP-17 is under 'low' (found: ['активные задачи из трекера'])",
+    "ok: SHOP-17 names boris",
+    "ok: closed issues are left out (found: [])",
+    "ok: no invented issue ids (unknown: [])",
+    "FAIL: totals line says 6 active, 1 blocked (found: none)"
+  ]
+}

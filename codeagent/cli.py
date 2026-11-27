@@ -5,6 +5,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from . import commands as agent_commands
 from .budget import Budget
 from .journal import Conflict
 from .model import Model, ModelError, OpenAIModel, ScriptedModel, load_model
@@ -12,6 +13,7 @@ from .plan import Task, checklist
 from .policy import ConfigError, Violation
 from .records import Call, Mode, Run, RunStatus
 from .runtime import InvalidRequest, Reporter, Resolution, Runtime
+from .sessions import UnknownSession
 from .settings import Settings, load_settings, parse_settings
 from .store import Store, UnknownRun
 
@@ -36,6 +38,12 @@ class ConsoleReporter(Reporter):
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
+    if getattr(arguments, "standalone", False):
+        try:
+            return arguments.handler(arguments)
+        except (InvalidRequest, Conflict, Violation, ConfigError, UnknownRun, UnknownSession, ModelError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
     store = Store(arguments.state / "runs.db")
     try:
         return arguments.handler(arguments, store)
@@ -91,6 +99,7 @@ def _parser() -> argparse.ArgumentParser:
     ownership.add_argument("--disown", dest="adopt", action="store_false")
     resolve.set_defaults(handler=_resolve)
 
+    agent_commands.register(commands)
     return parser
 
 

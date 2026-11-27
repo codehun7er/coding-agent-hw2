@@ -9,6 +9,7 @@ _PYTHON_TYPES: dict[str, type | tuple[type, ...]] = {
     "integer": int,
     "number": (int, float),
     "boolean": bool,
+    "null": type(None),
 }
 
 
@@ -27,6 +28,10 @@ def function_spec(name: str, description: str, parameters: dict[str, Any]) -> di
 
 def validate(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
     """Check a decoded JSON value against the JSON Schema subset used by tool parameters and return every violation."""
+    if "anyOf" in schema and not any(not validate(value, option, path) for option in schema["anyOf"]):
+        return [f"{path} matches none of the allowed shapes"]
+    if "oneOf" in schema and sum(not validate(value, option, path) for option in schema["oneOf"]) != 1:
+        return [f"{path} must match exactly one of the allowed shapes"]
     expected = schema.get("type")
     if expected is not None and not _has_type(value, expected):
         return [f"{path} must be of type {expected}"]
@@ -42,7 +47,12 @@ def validate(value: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
     return errors
 
 
-def _has_type(value: Any, expected: str) -> bool:
+def _has_type(value: Any, expected: str | list[str]) -> bool:
+    """Check one JSON Schema type or a union of them; a type name this validator does not know accepts anything."""
+    if isinstance(expected, list):
+        return any(_has_type(value, option) for option in expected)
+    if expected not in _PYTHON_TYPES:
+        return True
     if isinstance(value, bool) and expected in ("integer", "number"):
         return False
     return isinstance(value, _PYTHON_TYPES[expected])

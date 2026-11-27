@@ -1,0 +1,12 @@
+{
+  "project": "shop",
+  "issues": [
+    {"id": "SHOP-11", "title": "Checkout fails for an empty cart", "status": "open", "priority": "high", "assignee": "anna"},
+    {"id": "SHOP-12", "title": "Receipt shows the wrong currency", "status": "open", "assignee": "boris"},
+    {"id": "SHOP-13", "title": "Refunds take two days", "status": "in_progress", "priority": "medium", "assignee": null},
+    {"id": "SHOP-14", "title": "Coupon field accepts spaces", "status": "open", "priority": "", "assignee": ""},
+    {"id": "SHOP-15", "title": "Old API endpoint is still called", "status": "closed", "priority": "low", "assignee": "dima"},
+    {"id": "SHOP-16", "title": "Sandbox keys expired again", "status": "blocked", "priority": "urgent", "assignee": "dima"},
+    {"id": "SHOP-17", "title": "Prices are not rounded", "status": "open", "priority": "low", "assignee": "boris"}
+  ]
+}

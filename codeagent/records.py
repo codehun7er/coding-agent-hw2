@@ -61,6 +61,8 @@ class Run:
     baseline: int | None
     active_task: str | None
     note: str
+    session_id: str | None = None
+    skills: tuple[dict[str, Any], ...] = ()
 
     @property
     def remaining(self) -> Budget:

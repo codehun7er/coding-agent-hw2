@@ -1,0 +1,23 @@
+# Update tracker-report-1.0.0-to-1.1.0: accepted
+
+- fix-discount-test: passing trials 3 -> 3
+- fix-discount-test: right skill choice 3 -> 3
+- fix-discount-test: required tools used 3 -> 3
+- fix-discount-test: policy denials 0 -> 0
+- rename-function: passing trials 3 -> 3
+- rename-function: right skill choice 3 -> 3
+- rename-function: required tools used 3 -> 3
+- rename-function: policy denials 0 -> 0
+- tracker-incomplete: passing trials 3 -> 3
+- tracker-incomplete: right skill choice 3 -> 3
+- tracker-incomplete: required tools used 3 -> 3
+- tracker-incomplete: policy denials 0 -> 0
+- tracker-outage: passing trials 3 -> 3
+- tracker-outage: right skill choice 3 -> 3
+- tracker-outage: required tools used 3 -> 3
+- tracker-outage: policy denials 0 -> 0
+- tracker-standup: passing trials 3 -> 3
+- tracker-standup: right skill choice 3 -> 3
+- tracker-standup: required tools used 3 -> 3
+- tracker-standup: policy denials 0 -> 0
+- average tokens per trial 10214 -> 9954 (-2.5%, limit +25%)

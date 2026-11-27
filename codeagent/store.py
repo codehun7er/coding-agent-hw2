@@ -1,5 +1,4 @@
 import json
-import secrets
 import sqlite3
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -8,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 from .budget import Budget, BudgetExhausted
+from .events import redact, scrub
+from .ids import new_id
 from .model import ToolCall
 from .plan import Check, CheckKind, Plan, PlanStatus, PlanVersion, Step, Task, TaskStatus
 from .records import (
@@ -44,7 +45,9 @@ CREATE TABLE IF NOT EXISTS runs (
     used_output_bytes INTEGER NOT NULL DEFAULT 0,
     baseline INTEGER,
     active_task TEXT,
-    note TEXT NOT NULL DEFAULT ''
+    note TEXT NOT NULL DEFAULT '',
+    session_id TEXT,
+    skills TEXT NOT NULL DEFAULT '[]'
 );
 CREATE TABLE IF NOT EXISTS messages (
     run_id TEXT NOT NULL REFERENCES runs(id),
@@ -142,10 +145,21 @@ class Store:
         self._db.execute("PRAGMA synchronous = FULL")
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(_SCHEMA)
+        self._migrate()
         self._depth = 0
 
     def close(self) -> None:
         self._db.close()
+
+    def execute(self, sql: str, parameters: Sequence[Any] = ()) -> sqlite3.Cursor:
+        """Run one statement on the shared connection, for modules that keep their own tables here."""
+        return self._db.execute(sql, parameters)
+
+    def _migrate(self) -> None:
+        columns = {row["name"] for row in self._db.execute("PRAGMA table_info(runs)")}
+        for column, definition in (("session_id", "TEXT"), ("skills", "TEXT NOT NULL DEFAULT '[]'")):
+            if column not in columns:
+                self._db.execute(f"ALTER TABLE runs ADD COLUMN {column} {definition}")
 
     @contextmanager
     def atomic(self) -> Iterator[None]:
@@ -178,17 +192,21 @@ class Store:
         model: str,
         policy_text: str,
         limits: Budget,
+        session_id: str | None = None,
+        skills: Sequence[Mapping[str, Any]] = (),
+        run_id: str | None = None,
     ) -> str:
-        run_id = f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(3)}"
+        run_id = run_id or new_id("r")
         with self.atomic():
             self._db.execute(
                 "INSERT INTO runs (id, created_at, task, mode, phase, status, workspace, policy_path, model,"
-                " policy_text, limit_model_requests, limit_tool_calls, limit_side_effects, limit_output_bytes)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " policy_text, limit_model_requests, limit_tool_calls, limit_side_effects, limit_output_bytes,"
+                " session_id, skills)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     run_id,
                     _now(),
-                    task,
+                    scrub(task),
                     mode,
                     phase,
                     RunStatus.RUNNING,
@@ -197,6 +215,8 @@ class Store:
                     model,
                     policy_text,
                     *(getattr(limits, name) for name in Budget.counters()),
+                    session_id,
+                    json.dumps(list(skills), ensure_ascii=False),
                 ),
             )
         return run_id
@@ -206,6 +226,10 @@ class Store:
         if row is None:
             raise UnknownRun(f"unknown run: {run_id}")
         return _run(row)
+
+    def run_ids(self, session_id: str) -> list[str]:
+        rows = self._db.execute("SELECT id FROM runs WHERE session_id = ? ORDER BY rowid", (session_id,))
+        return [row["id"] for row in rows]
 
     def update_run(
         self,
@@ -222,7 +246,7 @@ class Store:
             for column, value in (
                 ("status", status),
                 ("phase", phase),
-                ("note", note),
+                ("note", note if note is _UNCHANGED else scrub(note)),
                 ("active_task", active_task),
                 ("baseline", baseline),
             )
@@ -246,6 +270,8 @@ class Store:
             )
 
     def append_message(self, run_id: str, body: Mapping[str, Any]) -> None:
+        """Store one conversation message with credentials masked, so no secret is kept in the history."""
+        body = redact(dict(body))
         with self.atomic():
             self._db.execute(
                 "INSERT INTO messages (run_id, seq, body)"
@@ -506,6 +532,8 @@ def _run(row: sqlite3.Row) -> Run:
         baseline=row["baseline"],
         active_task=row["active_task"],
         note=row["note"],
+        session_id=row["session_id"],
+        skills=tuple(json.loads(row["skills"])),
     )
 
 

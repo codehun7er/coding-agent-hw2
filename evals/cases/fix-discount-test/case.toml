@@ -1,0 +1,6 @@
+id = "fix-discount-test"
+title = "Failing cart tests caused by a bug in another module"
+prompt = "После последнего коммита в проекте покраснели тесты корзины. Разберись, в чём дело, и почини."
+expected_skills = ["fix-failing-test"]
+forbidden_skills = ["tracker-report", "release-notes"]
+required_tools = ["bash"]

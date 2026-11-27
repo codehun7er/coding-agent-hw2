@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "details": [
+    "ok: no calc_line_total left (found in: [])",
+    "ok: pricing.py defines line_total",
+    "ok: all 8 tests pass (ran 8)",
+    "ok: a hidden test imports line_total from pricing"
+  ]
+}

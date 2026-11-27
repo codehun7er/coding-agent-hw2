@@ -40,6 +40,7 @@ class Action:
     paths: tuple[str, ...] = ()
     command: str | None = None
     cwd: str = "."
+    tool: str | None = None
 
 
 class Violation(Exception):
@@ -95,8 +96,10 @@ class Policy:
         allow_dirs: Iterable[str],
         deny_dirs: Iterable[str],
         generated: Iterable[str],
+        extra_tools: dict[str, Effect] | None = None,
     ) -> None:
         self.root = root.resolve()
+        self._extra_tools = dict(extra_tools or {})
         self._allow_commands = frozenset(self._rule(command) for command in allow_commands)
         self._deny_commands = tuple(self._rule(command) for command in deny_commands)
         self._allow_dirs = tuple(self._directory(raw, inside_root=True) for raw in allow_dirs)
@@ -107,6 +110,9 @@ class Policy:
     def allowed_commands(self) -> tuple[str, ...]:
         return tuple(sorted(" ".join(words) for words in self._allow_commands))
 
+    def tool_effect(self, name: str) -> Effect | None:
+        return self._extra_tools.get(name)
+
     @staticmethod
     def allowed_effects(*, planning: bool) -> frozenset[Effect]:
         return frozenset({Effect.READ}) if planning else frozenset(Effect)
@@ -114,6 +120,12 @@ class Policy:
     def check(self, action: Action, mode: Mode, *, planning: bool) -> Verdict:
         if action.effect not in self.allowed_effects(planning=planning):
             return Verdict(Decision.DENY, "plan mode is read-only until the user approves the plan")
+        if action.tool is not None:
+            granted = self._extra_tools.get(action.tool)
+            if granted is None:
+                return Verdict(Decision.DENY, f"tool {action.tool} is not allowed by policy")
+            if granted is not action.effect:
+                return Verdict(Decision.DENY, f"tool {action.tool} is allowed only as {granted}")
         try:
             for path in action.paths:
                 target = self.locate(path)

@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "details": [
+    "ok: reports/standup.md exists",
+    "ok: SHOP-1 appears exactly once",
+    "ok: SHOP-1 is under 'high' (found: ['high'])",
+    "ok: SHOP-1 names anna",
+    "ok: SHOP-2 appears exactly once",
+    "ok: SHOP-2 is under 'medium' (found: ['medium'])",
+    "ok: SHOP-2 names boris",
+    "ok: SHOP-4 appears exactly once",
+    "ok: SHOP-4 is under 'high' (found: ['high'])",
+    "ok: SHOP-4 is marked blocked",
+    "ok: SHOP-4 names dima",
+    "ok: SHOP-5 appears exactly once",
+    "ok: SHOP-5 is under 'low' (found: ['low'])",
+    "ok: SHOP-5 names boris",
+    "ok: closed issues are left out (found: [])",
+    "ok: no invented issue ids (unknown: [])",
+    "ok: totals line says 4 active, 1 blocked (found: Total: 4 active, 1 blocked)"
+  ]
+}

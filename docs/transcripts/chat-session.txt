@@ -1,0 +1,74 @@
+[mcp] tracker ready (stdio) tools: list_issues, get_issue, update_issue_status
+session s20261127-211936-2c20ef (safe mode). /help for commands.
+you> [skills] found 3: tracker-report, fix-failing-test, release-notes
+[skills] not used: /home/codehun7er/projects/coding-agent-hw2/skills/tracker-report (tracker-report from market takes precedence)
+[tool] load_skill {"name": "tracker-report"}
+[skills] loaded tracker-report v1.0.0
+  -> ok: version=1.0.0, instructions: 1406 chars
+[mcp] tracker/list_issues {"status": "active"}
+  -> ok: content: 515 chars
+approve write_file {"path": "reports/standup.md", "content": "# Standup report\n\nTotal: 4 active, 1 blocked\n\n## High\n- SHOP-1 Discount above 100% is accepted (@anna) [open]\n- SHOP-4 Payment provider sandbox keys expired (@dima) [blocked]\n\n## Medium\n- SHOP-2 Add VAT to the order total (@boris) [in_progress]\n\n? [y/N or a reason to deny] [policy] user approved write_file
+[tool] write_file {"path": "reports/standup.md", "content": "# Standup report\n\nTotal: 4 active, 1 blocked\n\n## High\n- SHOP-1 Discount above 100% is accepted (@anna) [open]\n-...
+  -> ok: path=reports/standup.md, bytes=331
+[tool] read_file {"path": "reports/standup.md"}
+  -> ok: path=reports/standup.md, content: 331 chars
+agent> Готово: `reports/standup.md`
+
+Total: 4 active, 1 blocked
+[usage] requests: 5; input tokens: 8791 (cached 4096); output tokens: 222
+you> [skills] found 3: tracker-report, fix-failing-test, release-notes
+[skills] not used: /home/codehun7er/projects/coding-agent-hw2/skills/tracker-report (tracker-report from market takes precedence)
+agent> За заблокированную задачу отвечает **dima**.
+
+Сломано: **Payment provider sandbox keys expired**.
+[usage] requests: 1; input tokens: 2326 (cached 1024); output tokens: 29
+you> runs: 2
+  r20261127-211936-13f8d1 [completed] requests: 5; input tokens: 8791 (cached 4096); output tokens: 222
+  r20261127-211951-8780d5 [completed] requests: 1; input tokens: 2326 (cached 1024); output tokens: 29
+agent usage: requests: 6; input tokens: 11117 (cached 5120); output tokens: 251
+doctor usage: the doctor used no model
+skills discovered: fix-failing-test, release-notes, tracker-report
+skill loads (1 unique): tracker-report x1
+tool calls (4 unique): load_skill x1, mcp__tracker__list_issues x1, write_file x1, read_file x1
+mcp calls by server/tool: tracker/list_issues x1
+tool errors: -
+mcp errors: -
+policy denials: -; approvals: approved x1
+you> # Doctor report for session s20261127-211936-2c20ef
+
+## Cost by run
+
+| run | status | requests | input tok | cached | output tok | usage | workspace calls | MCP calls | skill loads | errors | denials |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `r20261127-211936-13f8d1` | completed | 5 | 8791 | 4096 | 222 | complete | 2 | 1 | 1 | 0 | 0 |
+| `r20261127-211951-8780d5` | completed | 1 | 2326 | 1024 | 29 | complete | 0 | 0 | 0 | 0 | 0 |
+
+Agent total: 11117 input, 251 output tokens (complete). Doctor used no model (rules only).
+
+## Frequency
+
+Skill loads: tracker-report x1
+
+MCP calls: tracker/list_issues x1
+
+## Findings (0)
+
+No rule matched. That does not prove the runs were good, only that none of the known problem patterns appeared.
+
+## Limitations
+
+- Token usage is reported per model request, so the cost of a single tool result cannot be separated; the doctor names repeated calls but does not estimate wasted tokens.
+
+you>   tracker-report 1.0.0 from demo @ f50ca5c4066e
+you> runs: 2
+  r20261127-211936-13f8d1 [completed] requests: 5; input tokens: 8791 (cached 4096); output tokens: 222
+  r20261127-211951-8780d5 [completed] requests: 1; input tokens: 2326 (cached 1024); output tokens: 29
+agent usage: requests: 6; input tokens: 11117 (cached 5120); output tokens: 251
+doctor usage: the doctor used no model
+skills discovered: fix-failing-test, release-notes, tracker-report
+skill loads (1 unique): tracker-report x1
+tool calls (4 unique): load_skill x1, mcp__tracker__list_issues x1, write_file x1, read_file x1
+mcp calls by server/tool: tracker/list_issues x1
+tool errors: -
+mcp errors: -
+policy denials: -; approvals: approved x1

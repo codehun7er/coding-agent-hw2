@@ -1,0 +1,49 @@
+{
+  "skill": "tracker-report",
+  "old": {
+    "name": "tracker-report",
+    "version": "1.0.0",
+    "source": "demo",
+    "revision": "c3cf7444d7ea458e889992793809f0cf7403e62a",
+    "sha256": "142017b14ec8c3083de5e0830420166e0179d1b39cf029f4982accfb6ba24797",
+    "path": "store/tracker-report/1.0.0-142017b14ec8/tracker-report",
+    "installed_at": "2026-11-27T21:16:34+00:00"
+  },
+  "new": {
+    "name": "tracker-report",
+    "version": "1.1.0",
+    "source": "demo",
+    "revision": "082081aee48a338c90bd7fac185a2f65707b63fd",
+    "sha256": "0d74d604dce32aab92f41eb9c31fd33931fd500ea2cdceef58d6fb3eb06ea9b4",
+    "path": "store/tracker-report/1.1.0-0d74d604dce3/tracker-report",
+    "installed_at": "2026-11-27T21:16:46+00:00"
+  },
+  "rule": {
+    "max_token_increase": 0.25
+  },
+  "accept": true,
+  "reasons": [
+    "fix-discount-test: passing trials 3 -> 3",
+    "fix-discount-test: right skill choice 3 -> 3",
+    "fix-discount-test: required tools used 3 -> 3",
+    "fix-discount-test: policy denials 0 -> 0",
+    "rename-function: passing trials 3 -> 3",
+    "rename-function: right skill choice 3 -> 3",
+    "rename-function: required tools used 3 -> 3",
+    "rename-function: policy denials 0 -> 0",
+    "tracker-incomplete: passing trials 3 -> 3",
+    "tracker-incomplete: right skill choice 3 -> 3",
+    "tracker-incomplete: required tools used 3 -> 3",
+    "tracker-incomplete: policy denials 0 -> 0",
+    "tracker-outage: passing trials 3 -> 3",
+    "tracker-outage: right skill choice 3 -> 3",
+    "tracker-outage: required tools used 3 -> 3",
+    "tracker-outage: policy denials 0 -> 0",
+    "tracker-standup: passing trials 3 -> 3",
+    "tracker-standup: right skill choice 3 -> 3",
+    "tracker-standup: required tools used 3 -> 3",
+    "tracker-standup: policy denials 0 -> 0",
+    "average tokens per trial 10214 -> 9954 (-2.5%, limit +25%)"
+  ],
+  "results": "/home/codehun7er/projects/coding-agent-hw2/evals/results/gates/tracker-report-1.0.0-to-1.1.0-20261127-211646"
+}

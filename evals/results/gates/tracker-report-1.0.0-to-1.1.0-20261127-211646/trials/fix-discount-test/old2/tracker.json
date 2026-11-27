@@ -1,0 +1,11 @@
+{
+  "project": "shop",
+  "issues": [
+    {"id": "SHOP-1", "title": "Discount above 100% is accepted", "status": "open", "priority": "high", "assignee": "anna"},
+    {"id": "SHOP-2", "title": "Add VAT to the order total", "status": "in_progress", "priority": "medium", "assignee": "boris"},
+    {"id": "SHOP-3", "title": "Typo in the receipt footer", "status": "closed", "priority": "low", "assignee": "anna"},
+    {"id": "SHOP-4", "title": "Payment provider sandbox keys expired", "status": "blocked", "priority": "high", "assignee": "dima"},
+    {"id": "SHOP-5", "title": "Round prices to two decimals", "status": "open", "priority": "low", "assignee": "boris"},
+    {"id": "SHOP-6", "title": "Old coupon codes still work", "status": "closed", "priority": "medium", "assignee": "dima"}
+  ]
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>codeagent</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="brand"><span class="brand-mark">ca</span>codeagent</div>
+    <form class="new-session" id="new-session">
+      <button class="outline wide" type="submit">New session</button>
+      <div class="row">
+        <select id="new-mode" aria-label="Mode for the new session">
+          <option value="safe">safe: ask before writes</option>
+          <option value="auto">auto: run writes and bash</option>
+        </select>
+        <label class="check"><input type="checkbox" id="new-skills" checked> skills</label>
+      </div>
+    </form>
+    <nav class="nav" id="tabs" aria-label="Sections"></nav>
+    <div class="sidebar-label">Sessions</div>
+    <div class="session-list" id="session-list"></div>
+    <div class="sidebar-foot" id="status"></div>
+  </aside>
+  <main id="main"></main>
+  <div id="toasts" aria-live="polite"></div>
+</body>
+</html>

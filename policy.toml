@@ -30,3 +30,14 @@ output_bytes = 200000
 
 [journal]
 ignore = ["__pycache__", "*.pyc", ".DS_Store"]
+
+[tools]
+read = ["load_skill", "search_skills"]
+write = ["install_skill"]
+
+[mcp.tracker]
+read = ["list_issues", "get_issue"]
+write = ["update_issue_status"]
+
+[mcp.files]
+read = ["read_text_file", "list_directory", "directory_tree", "search_files", "get_file_info", "list_allowed_directories"]

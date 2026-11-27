@@ -1,4 +1,5 @@
 import os
+import re
 import tomllib
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
@@ -7,9 +8,10 @@ from typing import Any
 
 from .budget import Budget
 from .files import write_atomically
-from .policy import ConfigError, Policy
+from .policy import ConfigError, Effect, Policy
 
 _SOURCE_PROBES = ("module.py", "test_module.py")
+_SERVER_NAME = re.compile(r"[A-Za-z0-9]+([-_][A-Za-z0-9]+)*")
 
 
 @dataclass(frozen=True)
@@ -81,6 +83,7 @@ def parse_settings(text: str, policy_path: Path, workspace: Path) -> Settings:
             allow_dirs=_strings(data, "directories", "allow"),
             deny_dirs=_strings(data, "directories", "deny"),
             generated=generated,
+            extra_tools=_extra_tools(data),
         ),
         limits=Limits(
             bash_timeout_seconds=_positive(data, "limits", "bash_timeout_seconds", (int, float)),
@@ -88,6 +91,51 @@ def parse_settings(text: str, policy_path: Path, workspace: Path) -> Settings:
         ),
         budget=Budget(**{name: _positive(data, "budget", name, int) for name in Budget.counters()}),
     )
+
+
+def mcp_tool_name(server: str, tool: str) -> str:
+    return f"mcp__{server}__{tool}"
+
+
+def check_server_name(name: str) -> None:
+    """Server names may not contain '__', so `mcp__<server>__<tool>` always splits back into one server and tool."""
+    if not _SERVER_NAME.fullmatch(name):
+        raise ConfigError(
+            f"MCP server name {name!r} must be letters and digits joined by single '-' or '_', "
+            "with no '_' or '-' at either end"
+        )
+
+
+def _extra_tools(data: dict[str, Any]) -> dict[str, Effect]:
+    """Tools beyond the built-in workspace tools, each granted one effect: `[tools]` and `[mcp.<server>]` lists."""
+    grants: dict[str, Effect] = {}
+    sections = [("tools", data.get("tools", {}), lambda name: name)]
+    servers = data.get("mcp", {})
+    if not isinstance(servers, dict):
+        raise ConfigError("mcp must be a table of servers")
+    for server in servers:
+        check_server_name(server)
+    sections += [
+        (f"mcp.{server}", table, lambda name, s=server: mcp_tool_name(s, name)) for server, table in servers.items()
+    ]
+    for label, table, qualify in sections:
+        if not isinstance(table, dict):
+            raise ConfigError(f"{label} must be a table")
+        unknown = set(table) - {effect.value for effect in Effect}
+        if unknown:
+            raise ConfigError(
+                f"{label} has unknown keys: {', '.join(sorted(unknown))}; use read, write, delete or exec"
+            )
+        for effect in Effect:
+            names = table.get(effect.value, [])
+            if not isinstance(names, list) or not all(isinstance(name, str) and name for name in names):
+                raise ConfigError(f"{label}.{effect.value} must be a list of tool names")
+            for name in names:
+                qualified = qualify(name)
+                if qualified in grants:
+                    raise ConfigError(f"{label} lists {name} twice")
+                grants[qualified] = effect
+    return grants
 
 
 def _reject_hidden_sources(patterns: list[str], workspace: Path) -> None:

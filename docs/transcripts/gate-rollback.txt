@@ -1,0 +1,14 @@
+session s20261127-212052-27d5df (safe mode). /help for commands.
+you>   tracker-report 1.1.0 from demo @ 082081aee48a
+you> tracker-report is back at 1.0.0
+you>   tracker-report 1.0.0 from demo @ c3cf7444d7ea
+you> runs: 0
+agent usage: requests: 0; tokens: unknown
+doctor usage: the doctor used no model
+skills discovered: -
+skill loads (0 unique): -
+tool calls (0 unique): -
+mcp calls by server/tool: -
+tool errors: -
+mcp errors: -
+policy denials: -; approvals: -

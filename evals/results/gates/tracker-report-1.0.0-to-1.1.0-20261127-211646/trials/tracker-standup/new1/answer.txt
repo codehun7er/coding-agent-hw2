@@ -1,0 +1,4 @@
+Готово: `reports/standup.md`
+
+Total: 4 active, 1 blocked
+Owners: anna 1, boris 2, dima 1

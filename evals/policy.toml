@@ -1,0 +1,42 @@
+[commands]
+allow = [
+    "python3 -m unittest -v",
+    "python3 -m unittest",
+    "ls",
+    "ls -la",
+]
+deny = [
+    "rm",
+    "bash",
+    "sh",
+    "python3 -c",
+    "git push",
+    "curl",
+]
+
+[directories]
+allow = ["."]
+deny = ["private", ".git"]
+
+[limits]
+bash_timeout_seconds = 30
+tool_output_bytes = 20000
+
+[budget]
+model_requests = 25
+tool_calls = 50
+side_effects = 20
+output_bytes = 200000
+
+[journal]
+ignore = ["__pycache__", "*.pyc", ".DS_Store"]
+
+[tools]
+read = ["load_skill"]
+
+[mcp.tracker]
+read = ["list_issues", "get_issue"]
+write = ["update_issue_status"]
+
+[mcp.files]
+read = ["read_text_file", "list_directory", "directory_tree", "search_files", "get_file_info", "list_allowed_directories"]

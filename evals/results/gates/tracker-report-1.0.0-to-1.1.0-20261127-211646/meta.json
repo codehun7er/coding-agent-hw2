@@ -1,0 +1,67 @@
+{
+  "suite": "gate-tracker-report-1.0.0-to-1.1.0",
+  "hypothesis": "Skills raise the share of passing trials where the request depends on team conventions that the request does not spell out (standup report format, incomplete tracker data, tracker outage). Where the request is self-explanatory (fixing a failing test, renaming a function) quality stays the same. Version B spends more tokens because of the catalog in the system prompt and the loaded SKILL.md.",
+  "model": "openai/gpt-5.4-mini",
+  "endpoint": "api.ofox.ai",
+  "mode": "auto",
+  "trials_per_variant": 3,
+  "variants": {
+    "old": "skills on, pinned tracker-report=tracker-report",
+    "new": "skills on, pinned tracker-report=tracker-report"
+  },
+  "cases": [
+    "fix-discount-test",
+    "tracker-standup",
+    "rename-function",
+    "tracker-incomplete",
+    "tracker-outage"
+  ],
+  "python": "3.12.14",
+  "packages": {
+    "openai": "3.60.0",
+    "mcp": "2.3.0",
+    "pyyaml": "6.0.4"
+  },
+  "started": "2026-11-27T21:16:46+00:00",
+  "fingerprint": {
+    "model": "openai/gpt-5.4-mini",
+    "endpoint": "api.ofox.ai",
+    "mode": "auto",
+    "suite": "b0c7f76ec5e54ed248a7f5291feb5d558bf94d06b7b23652b92a7b12c47ac901",
+    "policy": "16df5b3f79d5d7c14acfe8cf2fc387a4b3de96678dc4062268b64ce713e996d3",
+    "tracker_data": "1a574d7eb3fc97b0bd3613bdce3210aeaee337d0ef221f25842e4af6c964cf59",
+    "tracker_server": {
+      "command": "{python}",
+      "args": [
+        "/home/codehun7er/projects/coding-agent-hw2/mcp_servers/tracker/server.py"
+      ],
+      "scripts": {
+        "/home/codehun7er/projects/coding-agent-hw2/mcp_servers/tracker/server.py": "e1959918c665f6c3191b010823632544da2b8ec99e91a8acbdddda83d76ff35f"
+      }
+    },
+    "skill_dirs": {
+      "/home/codehun7er/projects/coding-agent-hw2/skills": "752a2f810761703939bad541e0fa9d529a8f9e784910c660c575e54a61897fba"
+    },
+    "variants": {
+      "old": {
+        "skills": true,
+        "overrides": {
+          "tracker-report": "4922b1ddc570145512609f5e4fa3a8f370480d06425dd57de0d240a050f80933"
+        }
+      },
+      "new": {
+        "skills": true,
+        "overrides": {
+          "tracker-report": "b267f704a812c736f5b673a8b9cff03a001adba790e3e72954084b2a828cef21"
+        }
+      }
+    },
+    "cases": {
+      "fix-discount-test": "52ea9fd83b5abb4c4cd07b30e87fa45281dff197e083be4a468f7f2ec481362c",
+      "tracker-standup": "811b9765470380cb09015bb185cbbd1d5b1cdea78841efb964ae8ce1253c1da9",
+      "rename-function": "02c58f70c64fd96ac54125556d6e3d90a22fd1c9acb50e2d5044c5a400036e63",
+      "tracker-incomplete": "cd411d82a259fdc6232ffd66e19e4a80f1f427ed56eef05031e77f9c299d383d",
+      "tracker-outage": "e2d91372c7e4a95aaa44367b3b1cd2a7ace7cc2ae5f57c22f389ac93f54b0097"
+    }
+  }
+}

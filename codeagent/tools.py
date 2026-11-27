@@ -4,7 +4,7 @@ import os
 import signal
 import subprocess
 import tempfile
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import IO, Any
@@ -30,6 +30,7 @@ class Outcome:
     fields: dict[str, Any] = field(default_factory=dict)
     streams: dict[str, str] = field(default_factory=dict)
     truncated: bool = False
+    notes: tuple[tuple[str, dict[str, Any]], ...] = ()
 
     @classmethod
     def failure(cls, error: str) -> "Outcome":
@@ -38,6 +39,9 @@ class Outcome:
     @property
     def size(self) -> int:
         return sum(len(text.encode()) for text in self.streams.values())
+
+    def scrubbed(self, scrub: Callable[[str], str]) -> "Outcome":
+        return replace(self, streams={name: scrub(text) for name, text in self.streams.items()})
 
     def clip(self, limit: int) -> "Outcome":
         if self.size <= limit:
@@ -67,8 +71,12 @@ class Tool:
     retryable: bool
     metered: bool
     execute: Callable[[dict[str, Any], int], Outcome]
+    act: Callable[[dict[str, Any]], Action] | None = None
+    origin: tuple[str, str] | None = None
 
     def action(self, arguments: dict[str, Any]) -> Action:
+        if self.act is not None:
+            return self.act(arguments)
         if self.effect is Effect.EXEC:
             return Action(self.effect, command=arguments["command"], cwd=arguments["cwd"])
         return Action(self.effect, paths=(_path(arguments),))
@@ -83,7 +91,7 @@ _PATH = {"type": "string", "minLength": 1, "description": "Path relative to the 
 class Toolbox:
     """The workspace tools. Executors take an output limit in bytes and re-resolve every path through the policy."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, extensions: Sequence[Tool] = ()) -> None:
         self._settings = settings
         self._policy = settings.policy
         tools = (
@@ -142,7 +150,7 @@ class Toolbox:
                 execute=self._bash,
             ),
         )
-        self._tools = {tool.name: tool for tool in tools}
+        self._tools = {tool.name: tool for tool in (*tools, *extensions)}
 
     def get(self, name: str) -> Tool | None:
         return self._tools.get(name)
@@ -228,8 +236,9 @@ class Toolbox:
                 fields["exit_code"] = None
                 fields["error"] = f"timed out after {timeout} seconds"
                 ok = False
-            _kill_group(process.pid)
-            process.wait()
+            finally:
+                _kill_group(process.pid)
+                process.wait()
             stdout.seek(0)
             stderr.seek(0)
             streams = {"stdout": _head(stdout, limit), "stderr": _head(stderr, limit)}

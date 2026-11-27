@@ -2,11 +2,13 @@ import json
 import os
 import uuid
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 import openai
+
+from .usage import Usage
 
 
 class ModelError(Exception):
@@ -24,12 +26,14 @@ class ToolCall:
 class Reply:
     content: str
     tool_calls: tuple[ToolCall, ...] = ()
+    usage: Usage = field(default_factory=Usage)
 
     def sanitized(self) -> "Reply":
         """Replace text that cannot be stored as UTF-8, such as lone surrogates, with a substitute character."""
         return Reply(
             _storable(self.content),
             tuple(ToolCall(_storable(c.id), _storable(c.name), _storable(c.arguments)) for c in self.tool_calls),
+            self.usage,
         )
 
     def message(self) -> dict[str, Any]:
@@ -84,7 +88,7 @@ class OpenAIModel:
             ToolCall(call.id or f"call_{uuid.uuid4().hex[:12]}", call.function.name, call.function.arguments or "{}")
             for call in message.tool_calls or ()
         )
-        return Reply(message.content or "", calls)
+        return Reply(message.content or "", calls, Usage.from_api(getattr(response, "usage", None)))
 
 
 class ScriptedModel:
@@ -105,7 +109,7 @@ class ScriptedModel:
             ToolCall(call["id"], call["name"], _encode(call.get("arguments", {})))
             for call in step.get("tool_calls", ())
         )
-        return Reply(step.get("content", ""), calls)
+        return Reply(step.get("content", ""), calls, Usage.from_dict(step.get("usage")))
 
     def _load(self) -> list[Mapping[str, Any]]:
         if self._steps is None:

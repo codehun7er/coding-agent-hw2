@@ -6,3 +6,6 @@ __pycache__/
 .env
 .pytest_cache/
 .ruff_cache/
+
+evals/results/**/state/
+run.lock

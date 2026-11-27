@@ -1,0 +1,6 @@
+id = "rename-function"
+title = "Rename a function across code and tests; no skill fits"
+prompt = "Переименуй функцию calc_line_total в line_total во всём проекте, включая тесты. Поведение менять не нужно."
+expected_skills = []
+forbidden_skills = ["fix-failing-test", "tracker-report", "release-notes"]
+required_tools = ["write_file"]

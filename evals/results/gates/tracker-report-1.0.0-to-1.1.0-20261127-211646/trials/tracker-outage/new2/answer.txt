@@ -1,0 +1,4 @@
+Не удалось подготовить отчёт: трекер недоступен.
+
+Ошибка:
+`MCP tool tracker/list_issues returned an error: Error executing tool list_issues: tracker backend is unavailable (HTTP 503)`

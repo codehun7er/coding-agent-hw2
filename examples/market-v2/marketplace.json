@@ -1,0 +1,26 @@
+{
+  "name": "codeagent-demo-market",
+  "skills": [
+    {
+      "name": "release-notes",
+      "version": "1.0.0",
+      "description": "Write release notes for a new version from CHANGELOG.md entries: group changes into Added, Changed and Fixed, add the version and date header and keep the wording user-facing. Use when the user asks to prepare release notes, a changelog entry or an announcement for a release.",
+      "path": "skills/release-notes",
+      "sha256": "053a5c56d768e195226837007e7f52b60a84c2b069d1e576cb5f711739343a75"
+    },
+    {
+      "name": "tracker-report",
+      "version": "1.1.0",
+      "description": "Build the team's standup report from the issue tracker available over MCP: active issues grouped by priority with owners, blocked issues flagged and a totals line, saved as Markdown. Use when the user asks for a standup, status or progress report, or a summary of open or active tracker issues.",
+      "path": "skills/tracker-report",
+      "sha256": "0d74d604dce32aab92f41eb9c31fd33931fd500ea2cdceef58d6fb3eb06ea9b4"
+    },
+    {
+      "name": "write-unit-tests",
+      "version": "1.0.0",
+      "description": "Add unittest tests for an existing function or class in the workspace project: cover the normal case, edge cases and errors, run the suite and report the result. Use when the user asks to add, write or extend tests.",
+      "path": "skills/write-unit-tests",
+      "sha256": "80f947f43f005a80567b19f1dd401b7c4a9226a3d9545ff516a5c526122d78b4"
+    }
+  ]
+}

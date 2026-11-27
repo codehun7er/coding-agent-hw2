@@ -1,0 +1,199 @@
+{
+  "suite": "gate-tracker-report-1.0.0-to-1.1.0",
+  "variants": {
+    "old": {
+      "trials": 15,
+      "passed": 15,
+      "routing_passed": 15,
+      "routing_trials": 15,
+      "tools_passed": 15,
+      "avg_input_tokens": 9873,
+      "avg_output_tokens": 341,
+      "usage_trials": 15,
+      "avg_requests": 5.5,
+      "avg_mcp_calls": 0.8,
+      "skill_activations": 12,
+      "errors": 0,
+      "usage": "complete"
+    },
+    "new": {
+      "trials": 15,
+      "passed": 15,
+      "routing_passed": 15,
+      "routing_trials": 15,
+      "tools_passed": 15,
+      "avg_input_tokens": 9612,
+      "avg_output_tokens": 342,
+      "usage_trials": 15,
+      "avg_requests": 5.3,
+      "avg_mcp_calls": 0.8,
+      "skill_activations": 12,
+      "errors": 0,
+      "usage": "complete"
+    }
+  },
+  "cases": {
+    "fix-discount-test": {
+      "old": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 13792,
+        "avg_output_tokens": 441,
+        "usage_trials": 3,
+        "avg_requests": 6.7,
+        "avg_mcp_calls": 0,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      },
+      "new": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 13369,
+        "avg_output_tokens": 388,
+        "usage_trials": 3,
+        "avg_requests": 6.7,
+        "avg_mcp_calls": 0,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      }
+    },
+    "tracker-standup": {
+      "old": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 8441,
+        "avg_output_tokens": 222,
+        "usage_trials": 3,
+        "avg_requests": 5,
+        "avg_mcp_calls": 1,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      },
+      "new": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 8685,
+        "avg_output_tokens": 243,
+        "usage_trials": 3,
+        "avg_requests": 5,
+        "avg_mcp_calls": 1,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      }
+    },
+    "rename-function": {
+      "old": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 12804,
+        "avg_output_tokens": 677,
+        "usage_trials": 3,
+        "avg_requests": 7,
+        "avg_mcp_calls": 0,
+        "skill_activations": 0,
+        "errors": 0,
+        "usage": "complete"
+      },
+      "new": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 11273,
+        "avg_output_tokens": 694,
+        "usage_trials": 3,
+        "avg_requests": 6,
+        "avg_mcp_calls": 0,
+        "skill_activations": 0,
+        "errors": 0,
+        "usage": "complete"
+      }
+    },
+    "tracker-incomplete": {
+      "old": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 8999,
+        "avg_output_tokens": 248,
+        "usage_trials": 3,
+        "avg_requests": 5,
+        "avg_mcp_calls": 1,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      },
+      "new": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 9256,
+        "avg_output_tokens": 275,
+        "usage_trials": 3,
+        "avg_requests": 5,
+        "avg_mcp_calls": 1,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      }
+    },
+    "tracker-outage": {
+      "old": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 5328,
+        "avg_output_tokens": 116,
+        "usage_trials": 3,
+        "avg_requests": 4,
+        "avg_mcp_calls": 2,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      },
+      "new": {
+        "trials": 3,
+        "passed": 3,
+        "routing_passed": 3,
+        "routing_trials": 3,
+        "tools_passed": 3,
+        "avg_input_tokens": 5475,
+        "avg_output_tokens": 110,
+        "usage_trials": 3,
+        "avg_requests": 4,
+        "avg_mcp_calls": 2,
+        "skill_activations": 3,
+        "errors": 0,
+        "usage": "complete"
+      }
+    }
+  },
+  "rows": 30,
+  "expected_rows": 30
+}
